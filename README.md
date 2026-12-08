@@ -71,23 +71,18 @@ The thought that seeded this game was captured for the iPhone Duo dual-screen co
 
 ## Current status
 
-Native SwiftUI iPhone app scaffold and two Swift packages are checked in. The app currently displays an under-construction screen; wave simulation, pickup economy, persistence migrations, and playable battlefield are **not implemented**. No icon or TestFlight build exists yet. CI builds the app and tests the package scaffolds; its results are not gameplay validation.
+The native iPhone app is playable: it includes seeded career and endless runs, wave simulation, opt-in pickups and power-downs, bombs and bosses, a SpriteKit battlefield, local run records, and a run summary. The App Store icon and privacy audit are also in place. The build contract and package tests run in CI; the macOS lane builds the unsigned iOS Simulator app, archives it to verify the compiled icon, and runs a menu-to-summary simulator journey.
 
-Milestones:
-1. **M1 — Skeleton & CI:** Xcode app + Swift package layout, Linux package-test lane, macOS build lane, toolchain/zero-network contract gates.
-2. **M2 — Engine:** `SwarmGateKit` seeded wave simulation + pickup economy with golden-seed tests.
-3. **M3 — Store & records:** GRDB ledger, personal-best derivation, backup/export.
-4. **M4 — Playable UI:** SwiftUI shell + SpriteKit battlefield, HUD, portrait controls, accessibility.
-5. **M5 — Release:** icon + listing copy review, `.github/workflows/release.yml`, TestFlight with real evidence.
+M1 through M5 are implemented. TestFlight upload and App Store distribution are intentionally excluded from this build-only closeout; the separate release workflow remains available for a future distribution effort.
 
-## Development quickstart
+## Build and validate
 
-- macOS with the pinned Xcode 26.0.1 (17A400) for the app target; any Swift 6 toolchain for the pure-Swift package.
-- `Packages/SwarmGateKit` holds the deterministic engine and runs `swift test` on Linux CI.
-- The app target builds with `xcodebuild` on the macOS lane; CI asserts TARGETED_DEVICE_FAMILY = 1 and the exact bundle identifier.
-- `swift test --package-path Packages/SwarmGateKit` and `swift test --package-path Packages/SwarmGateStore` run the two independent package test targets. The store package resolves GRDB and needs SQLite development headers on Linux.
-- `python3 scripts/check_contract.py` checks the committed project and toolchain identity; `python3 -m unittest discover -s scripts -p 'test_*.py'` tests its negative paths.
-- No asset-catalog icon has been generated yet. M5 owns the real generated artwork and its wiring.
+- The iOS app requires macOS and Xcode 26.0.1 (17A400), with the iOS 26.0 SDK. The simulator build does not require Apple signing credentials:
+  `xcodebuild build -project SwarmGate.xcodeproj -scheme SwarmGate -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
+- `swift test --package-path Packages/SwarmGateKit` and `swift test --package-path Packages/SwarmGateStore` run the engine and persistence suites. Linux store tests require SQLite development headers.
+- `python3 scripts/check_contract.py` validates the iPhone-only, offline project contract; `python3 -m unittest discover -s scripts -p 'test_*.py' -v` runs its contract and simulator-helper tests.
+- The `Native iPhone CI` workflow runs on pushes and pull requests, and can also be started manually from GitHub Actions. Its macOS job builds and archives the unsigned simulator app, checks the compiled icon and app identity, then runs the simulator journey.
+- The CI build and simulator journey validate buildability and the menu-to-summary flow; they do not represent a signed device archive, TestFlight upload, or App Store submission.
 
 ## License
 
